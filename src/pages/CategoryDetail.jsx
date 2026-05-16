@@ -83,29 +83,42 @@ export default function CategoryDetail() {
         <div className="grid grid-cols-1 gap-4">
           {items.map((item) => (
             <div key={item.id} className="bg-white p-4 sm:p-5 rounded-2xl border border-primary-100 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between sm:justify-start gap-4">
-                  <h3 className="font-semibold text-lg text-primary-950 truncate">{item.name}</h3>
-                  <div className="flex items-center gap-2 sm:hidden">
-                    <button onClick={() => updateQuantity(item.id, item.quantity, -1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 disabled:opacity-50 cursor-pointer" disabled={item.quantity === 0}>-</button>
-                    <span className="font-bold w-6 text-center">{item.quantity}</span>
-                    <button onClick={() => updateQuantity(item.id, item.quantity, 1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 cursor-pointer">+</button>
+              <div className="flex gap-4 flex-1 min-w-0">
+                {/* Miniatura de la foto */}
+                {item.photo ? (
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden flex-shrink-0 border border-primary-100 bg-primary-50">
+                    <img src={item.photo} alt={item.name} className="w-full h-full object-cover" />
                   </div>
-                </div>
-                {item.description && <p className="text-sm text-primary-600 mt-1 line-clamp-2">{item.description}</p>}
-                
-                {/* Campos dinámicos */}
-                {category.customFields && category.customFields.length > 0 && item.dynamicData && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {category.customFields.map(field => (
-                      item.dynamicData[field.name] ? (
-                        <span key={field.name} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-100">
-                          <span className="opacity-75 mr-1">{field.name}:</span> {item.dynamicData[field.name]}
-                        </span>
-                      ) : null
-                    ))}
+                ) : (
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl flex-shrink-0 border border-primary-100 bg-primary-50 flex items-center justify-center text-primary-300">
+                    <Box size={24} />
                   </div>
                 )}
+                
+                <div className="flex-1 min-w-0 py-1">
+                  <div className="flex items-start justify-between sm:justify-start gap-4">
+                    <h3 className="font-semibold text-lg text-primary-950 truncate leading-tight">{item.name}</h3>
+                    <div className="flex items-center gap-2 sm:hidden">
+                      <button onClick={() => updateQuantity(item.id, item.quantity, -1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 disabled:opacity-50 cursor-pointer" disabled={item.quantity === 0}>-</button>
+                      <span className="font-bold w-6 text-center">{item.quantity}</span>
+                      <button onClick={() => updateQuantity(item.id, item.quantity, 1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 cursor-pointer">+</button>
+                    </div>
+                  </div>
+                  {item.description && <p className="text-sm text-primary-600 mt-1 line-clamp-2">{item.description}</p>}
+                  
+                  {/* Campos dinámicos */}
+                  {category.customFields && category.customFields.length > 0 && item.dynamicData && (
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {category.customFields.map(field => (
+                        item.dynamicData[field.name] ? (
+                          <span key={field.name} className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-50 text-primary-700 border border-primary-100">
+                            <span className="opacity-75 mr-1">{field.name}:</span> {item.dynamicData[field.name]}
+                          </span>
+                        ) : null
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
               
               <div className="flex items-center justify-between sm:justify-end gap-6 border-t border-primary-50 pt-4 sm:border-0 sm:pt-0">

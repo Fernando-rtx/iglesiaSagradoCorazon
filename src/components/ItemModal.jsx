@@ -1,13 +1,15 @@
-import { useState, useEffect } from 'react';
-import { X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { X, Camera, Image as ImageIcon } from 'lucide-react';
 import { db } from '../db';
 
 export default function ItemModal({ category, existingItem, onClose }) {
   const [name, setName] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [description, setDescription] = useState('');
+  const [photo, setPhoto] = useState(null);
   const [dynamicData, setDynamicData] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const fileInputRef = useRef(null);
 
   const isEditing = !!existingItem;
 
@@ -16,12 +18,53 @@ export default function ItemModal({ category, existingItem, onClose }) {
       setName(existingItem.name || '');
       setQuantity(existingItem.quantity || 0);
       setDescription(existingItem.description || '');
+      setPhoto(existingItem.photo || null);
       setDynamicData(existingItem.dynamicData || {});
     }
   }, [existingItem, isEditing]);
 
   const handleDynamicChange = (fieldName, value) => {
     setDynamicData(prev => ({ ...prev, [fieldName]: value }));
+  };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_WIDTH = 800;
+        const MAX_HEIGHT = 800;
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+        } else {
+          if (height > MAX_HEIGHT) {
+            width *= MAX_HEIGHT / height;
+            height = MAX_HEIGHT;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        
+        // Comprimir a JPEG con calidad 0.7
+        const compressedBase64 = canvas.toDataURL('image/jpeg', 0.7);
+        setPhoto(compressedBase64);
+      };
+      img.src = event.target.result;
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e) => {
@@ -35,6 +78,7 @@ export default function ItemModal({ category, existingItem, onClose }) {
         name: name.trim(),
         quantity: parseInt(quantity, 10) || 0,
         description: description.trim(),
+        photo,
         dynamicData
       };
 
@@ -100,6 +144,60 @@ export default function ItemModal({ category, existingItem, onClose }) {
                 className="w-full px-4 py-3 rounded-xl border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition-all resize-none"
                 placeholder="Detalles sobre el estado, ubicación..."
               ></textarea>
+            </div>
+
+            <div>
+              <label className="block text-sm font-semibold text-primary-900 mb-1.5">Fotografía (Opcional)</label>
+              <div className="flex items-center gap-4">
+                {photo && (
+                  <div className="relative w-20 h-20 rounded-xl overflow-hidden border border-primary-200 shadow-sm flex-shrink-0">
+                    <img src={photo} alt="Vista previa" className="w-full h-full object-cover" />
+                    <button 
+                      type="button" 
+                      onClick={() => setPhoto(null)} 
+                      className="absolute top-1 right-1 bg-white/80 p-1 rounded-full text-red-500 hover:bg-white"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                )}
+                
+                <div className="flex-1">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    ref={fileInputRef}
+                    onChange={handleImageUpload}
+                  />
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 border border-primary-200 rounded-xl text-primary-600 font-medium hover:bg-primary-50 transition-colors"
+                    >
+                      <ImageIcon size={18} />
+                      <span className="text-sm">Galería</span>
+                    </button>
+                    {/* Al tener capture="environment", los móviles abrirán la cámara directamente */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (fileInputRef.current) {
+                          fileInputRef.current.setAttribute('capture', 'environment');
+                          fileInputRef.current.click();
+                          // Limpiamos después para que Galería siga funcionando normal
+                          setTimeout(() => fileInputRef.current.removeAttribute('capture'), 500);
+                        }
+                      }}
+                      className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-primary-50 border border-primary-200 rounded-xl text-primary-700 font-medium hover:bg-primary-100 transition-colors"
+                    >
+                      <Camera size={18} />
+                      <span className="text-sm">Cámara</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Campos Dinámicos */}
