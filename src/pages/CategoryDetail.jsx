@@ -98,10 +98,9 @@ export default function CategoryDetail() {
                 <div className="flex-1 min-w-0 py-1">
                   <div className="flex items-start justify-between sm:justify-start gap-4">
                     <h3 className="font-semibold text-lg text-primary-950 truncate leading-tight">{item.name}</h3>
-                    <div className="flex items-center gap-2 sm:hidden">
-                      <button onClick={() => updateQuantity(item.id, item.quantity, -1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 disabled:opacity-50 cursor-pointer" disabled={item.quantity === 0}>-</button>
-                      <span className="font-bold w-6 text-center">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.quantity, 1)} className="w-8 h-8 flex items-center justify-center bg-primary-50 text-primary-700 rounded-full hover:bg-primary-100 cursor-pointer">+</button>
+                    <div className="flex items-center gap-2 sm:hidden bg-primary-50 px-3 py-1 rounded-full border border-primary-100">
+                      <span className="text-xs text-primary-600 font-medium">Cant:</span>
+                      <span className="font-bold text-primary-900">{item.quantity}</span>
                     </div>
                   </div>
                   {item.description && <p className="text-sm text-primary-600 mt-1 line-clamp-2">{item.description}</p>}
@@ -122,10 +121,9 @@ export default function CategoryDetail() {
               </div>
               
               <div className="flex items-center justify-between sm:justify-end gap-6 border-t border-primary-50 pt-4 sm:border-0 sm:pt-0">
-                <div className="hidden sm:flex items-center gap-3 bg-primary-50/50 p-1 rounded-full border border-primary-100">
-                  <button onClick={() => updateQuantity(item.id, item.quantity, -1)} className="w-8 h-8 flex items-center justify-center bg-white text-primary-700 rounded-full shadow-sm hover:text-primary-900 disabled:opacity-50 cursor-pointer" disabled={item.quantity === 0}>-</button>
-                  <span className="font-bold text-lg w-8 text-center text-primary-900">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.id, item.quantity, 1)} className="w-8 h-8 flex items-center justify-center bg-white text-primary-700 rounded-full shadow-sm hover:text-primary-900 cursor-pointer">+</button>
+                <div className="hidden sm:flex items-center gap-2 bg-primary-50/50 px-4 py-2 rounded-xl border border-primary-100">
+                  <span className="text-sm text-primary-600 font-medium">Cantidad:</span>
+                  <span className="font-bold text-lg text-primary-900">{item.quantity}</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
